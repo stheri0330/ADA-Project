@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branch Out Survey 1</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <button class="back-button" type="button"
+                onclick="history.back()">
+            <img src="back-arrow.png" alt="Back">
+        </button>
+
+        <div class="brand">
+            <img src="avatar.png" alt="User Avatar" class="avatar">
+            <span>Branch Out</span>
+        </div>
+    </header>
+
+    <main>
+        <h1>What fields are you interested in?</h1>
+
+        <div class="survey-container">
+
+            <p class="instruction">(Max 3 choices)</p>
+
+            <div class="options">
+
+                <button class="option" type="button">
+                    Data science
+                </button>
+
+                <button class="option" type="button">
+                    Cybersecurity
+                </button>
+
+                <button class="option game-option" type="button">
+                    Game Development
+                </button>
+
+                <button class="option" type="button">
+                    Hardware
+                </button>
+
+                <button class="option" type="button">
+                    UI & UX design
+                </button>
+
+                <button class="option" type="button">
+                    Machine learning
+                </button>
+
+                <button class="option" type="button">
+                    Hackathons
+                </button>
+
+                <button class="option" id="other-button" type="button">
+                    Others
+                </button>
+
+            </div>
+
+            <div id="other-container" hidden>
+                <label for="other-input">
+                    Please specify:
+                </label>
+
+                <input
+                    type="text"
+                    id="other-input"
+                    placeholder="Enter your interest"
+                    maxlength="100"
+                >
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <a href="survey%202.html"
+           class="next-link"
+           id="next-button">
+            <span>next</span>
+            <img src="next-arrow.png" alt="Next">
+        </a>
+    </footer>
+
+    <script src="survey 1.js"></script>
+
+</body>
+</html>
+
+
+
+
+
+

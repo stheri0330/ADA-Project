@@ -1,0 +1,286 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: white;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+header {
+    height: 89px;
+    background-color: #6b92cc;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 0 26px;
+}
+
+.back-button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.back-button img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.avatar {
+    width: 32px;
+    height: 40px;
+    object-fit: cover;
+}
+
+
+main {
+    flex: 1;
+    padding: 90px 30px 65px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 38px;
+    font-weight: bold;
+    margin: 0 0 45px;
+}
+
+
+.survey-container {
+    width: 760px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.instruction {
+    font-size: 14px;
+    font-weight: bold;
+    color: #555555;
+    margin: 0 0 25px;
+}
+
+/* Options */
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(2, 190px);
+    justify-content: space-between;
+    column-gap: 30px;
+    row-gap: 50px;
+}
+
+.option {
+    width: 190px;
+    min-height: 48px;
+
+    background-color: #d9d9d9;
+    border: none;
+
+    font-size: 17px;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.option:hover {
+    background-color: #bcbcbc;
+}
+
+.option.selected,
+.option.selected:hover {
+    background-color: #6b92cc;
+    color: white;
+}
+
+/* Others input */
+
+#other-container {
+    margin-top: 30px;
+    text-align: right;
+}
+
+#other-container[hidden] {
+    display: none;
+}
+
+#other-container label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#other-input {
+    width: 300px;
+    max-width: 100%;
+    padding: 12px;
+
+    border: 1px solid #999999;
+    border-radius: 5px;
+
+    font-size: 16px;
+}
+
+#other-input:focus {
+    outline: 2px solid #6b92cc;
+    border-color: #6b92cc;
+}
+
+/* Footer */
+
+footer {
+    height: 58px;
+    background-color: #6b92cc;
+
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 30px;
+}
+
+#next-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: none;
+    border: none;
+
+    color: black;
+    font-size: 23px;
+    font-weight: bold;
+    cursor: pointer;
+
+    text-decoration: none;
+}
+
+#next-button img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+    main {
+        padding: 60px 20px;
+    }
+
+    h1 {
+        font-size: 28px;
+        margin-bottom: 35px;
+    }
+
+    .options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 20px;
+        row-gap: 25px;
+    }
+
+    .option {
+        width: 100%;
+        font-size: 15px;
+        white-space: normal;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .options {
+        grid-template-columns: 1fr;
+    }
+
+    #other-container {
+        text-align: left;
+    }
+}
+
+
+/* Survey Page 2 */
+
+.survey2-container {
+    width: 820px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.survey2-container h1 {
+    text-align: left;
+    font-size: 38px;
+    margin-bottom: 60px;
+}
+
+.survey2-options {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.survey2-option {
+    background-color: #d9d9d9;
+    border: none;
+    padding: 14px 35px;
+
+    text-align: left;
+    font-size: 23px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.survey2-option:hover {
+    background-color: #bcbcbc;
+}
+
+.survey2-option.selected {
+    background-color: #6b92cc;
+    color: white;
+}
+
+.survey2-option.selected:hover {
+    background-color: #6b92cc;
+}
+
+@media (max-width: 800px) {
+    .survey2-container h1 {
+        font-size: 28px;
+        margin-bottom: 35px;
+    }
+
+    .survey2-options {
+        gap: 25px;
+    }
+
+    .survey2-option {
+        font-size: 17px;
+        padding: 14px 20px;
+    }
+}
+
+
+
+
