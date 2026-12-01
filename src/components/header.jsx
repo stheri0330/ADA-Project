@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { key: "home", label: "Home", href: "/home" },
   { key: "qa", label: "Q&A Board", href: "/qa" },
   { key: "events", label: "Upcoming Events", href: "/events" },
-] as const;
+];
 
 /**
  * Shared header, drawn once for every page by src/app/_layout.tsx.
@@ -22,18 +22,14 @@ const NAV_LINKS = [
  * Props:
  *   user - { name, avatarUrl }  (TODO: the signed-in user from your backend)
  */
-type HeaderProps = {
-  user?: { name?: string; avatarUrl?: string };
-};
-
-export default function Header({ user = {} }: HeaderProps) {
+export default function Header({ user = {} }) {
   const router = useRouter();
   const pathname = usePathname(); // e.g. "/", "/qa", "/events"
 
-  const handleSearch = (text: string) => {
+  const handleSearch = (text) => {
     if (pathname === "/events") router.setParams({ q: text.trim() });
   };
-  const submitSearch = (text: string) => {
+  const submitSearch = (text) => {
     router.navigate({ pathname: "/events", params: { q: text.trim() } });
   };
 

@@ -9,18 +9,18 @@ const app = express();
 app.use(cors());          // lets the Expo web app call this server
 app.use(express.json());  // lets us read JSON sent in POST requests
 
-
-// ------------------------------------ Events ------------------------------------
-
 // One connection pool to the database (uses the Session pooler link from .env)
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+// ------------------------------------ Events ------------------------------------
 
 // GET /events -> all events, soonest first
 app.get("/events", async (req, res) => {
   try {
-    const result = await db.query("select * from events order by created_at");
+    const result = await db.query("select * from events order by time");
     res.json(result.rows);
   } catch (err) {
+    console.error(req.method, req.path, err.message); // shows the real error in the terminal
     res.status(500).json({ error: err.message });
   }
 });
@@ -31,11 +31,12 @@ app.get("/events/:category", async (req, res) => {
     // $1 is filled in with req.params.category safely.
     // NEVER build SQL by gluing strings together: that allows SQL injection.
     const result = await db.query(
-      "select * from events where category = $1 order by created_at",
+      "select * from events where category = $1 order by time",
       [req.params.category]
     );
     res.json(result.rows);
   } catch (err) {
+    console.error(req.method, req.path, err.message); // shows the real error in the terminal
     res.status(500).json({ error: err.message });
   }
 });

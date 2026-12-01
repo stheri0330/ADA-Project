@@ -16,5 +16,5 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-  ]
+, "src/components/footer.jsx", "src/components/header.jsx", "src/app/events.jsx", "src/lib/session.js", "src/app/home.jsx", "src/app/_layout.jsx", "src/app/events.jsx", "src/app/home.jsx"  ]
 }
