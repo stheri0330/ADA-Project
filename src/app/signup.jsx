@@ -1,20 +1,46 @@
 import { useState } from 'react';
 import { Image } from 'react-native';
 import { View, Text, TextInput, Pressable, StyleSheet} from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router'; // NEW: useRouter
+import { API_URL, setUserId } from '@/lib/session'; // NEW
 
-export default function HomeScreen() {
+export default function SignupScreen() {
+  const router = useRouter(); // NEW
+  const [name, setName] = useState(''); // NEW
   const [user, setUser] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
 
-  function handleLogin() {
-    if (email === 'user@example.com' && password === 'password') {
-      setMessage('Login successful!');
-    } else {
-      setMessage('Invalid email or password.');
+  // NEW: checks the form, then creates the account with the backend (POST /signup)
+  async function handleSignup() {
+    if (!name || !user || !email || !password) {
+      setMessage('Please fill in every box.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setMessage('Passwords do not match.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, username: user, email, password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.error || 'Could not create your account.');
+        return;
+      }
+
+      setUserId(data.id);      // log the new user in
+      router.replace('/home'); // and take them to the home page
+    } catch (err) {
+      setMessage('Could not reach the server. Is the backend running?');
     }
   }
   return (
@@ -27,6 +53,16 @@ export default function HomeScreen() {
       />
       <Text style={styles.title}>Create an Account</Text>
       <Text style={styles.p}>Join a supportive community for women+ in technology</Text>
+      {/* NEW: name box */}
+      <TextInput
+        style={styles.input}
+        placeholder="Name"
+        placeholderTextColor="#878a8f"
+        keyboardAppearance="light"
+        autoCapitalize="words"
+        value={name}
+        onChangeText={setName}
+      />
       <TextInput
         style={styles.input}
         placeholder="username"
@@ -52,7 +88,7 @@ export default function HomeScreen() {
         placeholderTextColor="#878a8f"
         keyboardAppearance="light"
         autoCapitalize="none"
-        keyboardType="password"
+        secureTextEntry
         value={password}
         onChangeText={setPassword}
       />
@@ -62,12 +98,12 @@ export default function HomeScreen() {
         placeholderTextColor="#878a8f"
         keyboardAppearance="light"
         autoCapitalize="none"
-        keyboardType="password"
+        secureTextEntry
         value={confirmPassword}
         onChangeText={setConfirmPassword}
       />
-      <Pressable onPress={handleLogin}>
-        <Text style={styles.button}>Sign Up</Text>
+      <Pressable onPress={handleSignup} style={styles.button}>
+        <Text style={styles.buttonText}>Sign Up</Text>
       </Pressable>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       <View style={styles.loginPrompt}>
@@ -126,7 +162,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 4,
-    color: '#090101',
   },
   buttonText: {
     color: '#090101',

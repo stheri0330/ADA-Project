@@ -76,12 +76,57 @@ app.post("/login", async (req, res) => {
   }
 });
 
+// POST /signup -> creates a new user and returns it (including the new id)
+app.post("/signup", async (req, res) => {
+  try {
+    const { name, username, email, password } = req.body;
+
+    // Stop two accounts from using the same email
+    const existing = await db.query("select id from users where email = $1", [email]);
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ error: "An account with that email already exists." });
+    }
+
+    const result = await db.query(
+      `insert into users (name, username, email, password, created_at)
+       values ($1, $2, $3, $4, now())
+       returning id, name, username, email`,
+      [name, username, email, password]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(req.method, req.path, err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // GET /users/3 -> the user with id 3 (never sends the password back)
 app.get("/users/:id", async (req, res) => {
   try {
     const result = await db.query(
       "select id, name, username, email, created_at from users where id = $1",
       [req.params.id]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "User not found." });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT /users/3 -> updates user 3's name, username and email
+// Send JSON like { "name": "Sam", "username": "sam1", "email": "sam@example.com" }
+app.put("/users/:id", async (req, res) => {
+  try {
+    const { name, username, email } = req.body;
+    const result = await db.query(
+      `update users
+       set name = $1, username = $2, email = $3
+       where id = $4
+       returning id, name, username, email`,
+      [name, username, email, req.params.id]
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "User not found." });

@@ -4,6 +4,8 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import { colors } from "@/theme";
 
+const NO_HEADER_PAGES = ["/", "/signup"];
+
 // Wraps every page: our Header on top, the current page in the middle, our Footer at the bottom.
 // To add a page, just make a new file in src/app (e.g. profile.tsx becomes "/profile").
 export default function RootLayout() {

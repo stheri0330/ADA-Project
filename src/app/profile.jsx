@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/theme";
@@ -12,29 +13,68 @@ export default function UserInfoScreen() {
   const [email, setEmail] = useState("");
   const [interests, setInterests] = useState([]);
   const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState(false); // false = "Update info", true = "Save info"
   const [error, setError] = useState("");
 
-  // Runs once when the page opens: loads the logged-in user's info from the backend
-  useEffect(() => {
-    const userId = getUserId();
-    if (!userId) {
-      setError("Please log in first.");
+  // Runs EVERY time this page is shown (not just the first time),
+  // so it picks up a different account after logging out and back in.
+  useFocusEffect(
+    useCallback(() => {
+      const userId = getUserId();
+      setError("");
+      setName("");
+      setUsername("");
+      setEmail("");
+      if (!userId) {
+        setError("Please log in first.");
+        return;
+      }
+
+      fetch(`${API_URL}/users/${userId}`)
+        .then((response) => response.json())
+        .then((user) => {
+          if (user.error) {
+            setError(user.error);
+            return;
+          }
+          setName(user.name ?? "");
+          setUsername(user.username ?? "");
+          setEmail(user.email ?? "");
+        })
+        .catch(() => setError("Could not reach the server. Is the backend running?"));
+    }, [])
+  );
+
+  // First click: "Update info" -> unlocks the boxes, button becomes "Save info".
+  // Second click: "Save info" -> locks them again and shows "Your information is saved."
+  async function handleButtonPress() {
+    if (!editing) {
+      setEditing(true);
+      setSaved(false);
       return;
     }
 
-    fetch(`${API_URL}/users/${userId}`)
-      .then((response) => response.json())
-      .then((user) => {
-        if (user.error) {
-          setError(user.error);
-          return;
-        }
-        setName(user.name ?? "");
-        setUsername(user.username ?? "");
-        setEmail(user.email ?? "");
-      })
-      .catch(() => setError("Could not reach the server. Is the backend running?"));
-  }, []);
+    // Save: send the new info to the backend (PUT /users/:id)
+    try {
+      const response = await fetch(`${API_URL}/users/${getUserId()}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, username, email }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Could not save your information.");
+        return;
+      }
+
+      setError("");
+      setEditing(false);
+      setSaved(true);
+    } catch (err) {
+      setError("Could not reach the server. Is the backend running?");
+    }
+  }
 
   function toggleInterest(interest) {
     setInterests((selected) =>
@@ -61,10 +101,11 @@ export default function UserInfoScreen() {
           </View>
 
           <View style={styles.fields}>
-            <ProfileField label="Name" value={name} onChangeText={setName} placeholder="Your name" />
-            <ProfileField label="User" value={username} onChangeText={setUsername} placeholder="Username" />
+            <ProfileField label="Name" editable={editing} value={name} onChangeText={setName} placeholder="Your name" />
+            <ProfileField label="User" editable={editing} value={username} onChangeText={setUsername} placeholder="Username" />
             <ProfileField
               label="Email"
+              editable={editing}
               value={email}
               onChangeText={setEmail}
               placeholder="you@example.com"
@@ -96,11 +137,11 @@ export default function UserInfoScreen() {
           </View>
 
           <Pressable
-            onPress={() => setSaved(true)}
+            onPress={handleButtonPress}
             accessibilityRole="button"
             style={({ pressed }) => [styles.saveButton, pressed && styles.saveButtonPressed]}
           >
-            <Text style={styles.saveButtonText}>Save information</Text>
+            <Text style={styles.saveButtonText}>{editing ? "Save info" : "Update info"}</Text>
           </Pressable>
           {saved ? <Text style={styles.savedMessage}>Your information is saved.</Text> : null}
         </View>

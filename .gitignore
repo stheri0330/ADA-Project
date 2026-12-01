@@ -31,7 +31,6 @@ yarn-error.*
 *.pem
 
 # secret keys
-.env
 .env*.local
 
 # typescript
