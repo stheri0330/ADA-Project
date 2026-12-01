@@ -41,68 +41,13 @@ export default function Survey1() {
     }
   };
 
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    }
-  };
-
   const handleNext = () => {
     console.log("Survey answers (fields):", selected);
+    router.push("/survey2")
   };
 
   return (
     <View style={styles.page}>
-      <View style={[styles.header, isSmallScreen && styles.headerSmall]}>
-        <View
-          style={[
-            styles.navBackground,
-            isSmallScreen && styles.navBackgroundSmall,
-          ]}
-        >
-          <View
-            style={[
-              styles.navLinks,
-              isSmallScreen && styles.navLinksSmall,
-            ]}
-          >
-            <TouchableOpacity style={styles.navItem}>
-              <Text style={styles.navText}>Home</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.navItem}>
-              <Text style={styles.navText}>Q&amp;A Board</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.navItem}>
-              <Text style={styles.navText}>Upcoming Events</Text>
-            </TouchableOpacity>
-
-            <View
-              style={[
-                styles.searchBox,
-                isSmallScreen && styles.searchBoxSmall,
-              ]}
-            >
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Search"
-                value={search}
-                onChangeText={setSearch}
-              />
-              <Text style={styles.searchIcon}>⌕</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={[styles.brand, isSmallScreen && styles.brandSmall]}>
-          <View style={styles.avatarPlaceholder}>
-            <Text style={styles.avatarSymbol}>●</Text>
-          </View>
-          <Text style={styles.brandText}>Branch Out</Text>
-        </View>
-      </View>
-
       <ScrollView
         style={styles.main}
         contentContainerStyle={[
@@ -157,13 +102,6 @@ export default function Survey1() {
 
           <View style={styles.buttonRow}>
             <TouchableOpacity
-              onPress={handleBack}
-              style={styles.backButton}
-            >
-              <Text style={styles.backText}>← Back</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
               onPress={handleNext}
               style={styles.nextButton}
             >
@@ -172,19 +110,6 @@ export default function Survey1() {
           </View>
         </View>
       </ScrollView>
-
-      <View style={styles.footer}>
-        <View
-          style={[
-            styles.footerContact,
-            isSmallScreen && styles.footerContactSmall,
-          ]}
-        >
-          <Text style={styles.footerText}>
-            Contact Us: info@branchout.com
-          </Text>
-        </View>
-      </View>
     </View>
   );
 }

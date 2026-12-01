@@ -6,14 +6,14 @@ import { API_URL, setUserId } from '@/lib/session'; // NEW
 
 export default function SignupScreen() {
   const router = useRouter(); // NEW
-  const [name, setName] = useState('');
+  const [name, setName] = useState(''); // NEW
   const [user, setUser] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
 
-  // checks the form, then creates the account with the backend (POST /signup)
+  // NEW: checks the form, then creates the account with the backend (POST /signup)
   async function handleSignup() {
     if (!name || !user || !email || !password) {
       setMessage('Please fill in every box.');
@@ -37,27 +37,21 @@ export default function SignupScreen() {
         return;
       }
 
-      setUserId(data.id); // log the new user in
-      router.replace('/survey1'); // and take them to the first survey page
-    } catch (err) {
-      setMessage('Could not reach the server. Is the backend running?');
-    }
-
-    try {
-      const response = await fetch(`${API_URL}/signup`, {
+      // Account created: now log in with the same email + password (POST /login)
+      const loginResponse = await fetch(`${API_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, username: user, email, password }),
+        body: JSON.stringify({ email, password }),
       });
-      const data = await response.json();
+      const loginData = await loginResponse.json();
 
-      if (!response.ok) {
-        setMessage(data.error || 'Could not create your account.');
+      if (!loginResponse.ok) {
+        setMessage(loginData.error || 'Account created, but could not log in.');
         return;
       }
 
-      setUserId(data.id);      // log the new user in
-      router.replace('/home'); // and take them to the home page
+      setUserId(loginData.id);    // remember who is logged in
+      router.replace('/survey1'); // then go to the first survey page
     } catch (err) {
       setMessage('Could not reach the server. Is the backend running?');
     }
