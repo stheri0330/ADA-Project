@@ -16,5 +16,7 @@ BACKEND_KEY=backend-key
 ## Run the app
 
 ```bash
-npx expo start --clear
+cd backend
+npm install
+npm start
 ```
