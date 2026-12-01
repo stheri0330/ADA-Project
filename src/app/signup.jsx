@@ -6,14 +6,14 @@ import { API_URL, setUserId } from '@/lib/session'; // NEW
 
 export default function SignupScreen() {
   const router = useRouter(); // NEW
-  const [name, setName] = useState(''); // NEW
+  const [name, setName] = useState('');
   const [user, setUser] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
 
-  // NEW: checks the form, then creates the account with the backend (POST /signup)
+  // checks the form, then creates the account with the backend (POST /signup)
   async function handleSignup() {
     if (!name || !user || !email || !password) {
       setMessage('Please fill in every box.');
@@ -22,6 +22,25 @@ export default function SignupScreen() {
     if (password !== confirmPassword) {
       setMessage('Passwords do not match.');
       return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, username: user, email, password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.error || 'Could not create your account.');
+        return;
+      }
+
+      setUserId(data.id); // log the new user in
+      router.replace('/survey1'); // and take them to the first survey page
+    } catch (err) {
+      setMessage('Could not reach the server. Is the backend running?');
     }
 
     try {
