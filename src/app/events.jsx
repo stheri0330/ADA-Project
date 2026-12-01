@@ -1,29 +1,61 @@
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
-import { CATEGORIES, EventItem, mockEvents } from "@/data/mockEvents";
+import { CATEGORIES } from "@/data/mockEvents";
+import { API_URL } from "@/lib/session";
 import { colors } from "@/theme";
+
+// Turns one row of the events table into the shape the cards use.
+// Table columns: id, name, category, organizer, location, description, link, time, created_at
+function toEventItem(row) {
+  return {
+    id: String(row.id),
+    category: row.category,
+    title: row.name ?? "",
+    organizer: row.organizer ?? "",
+    date: row.time ? new Date(row.time).toLocaleDateString() : "", // "time" holds the date
+    time: "",
+    location: row.location ?? "",
+    description: row.description ?? "",
+    link: row.link ?? "",
+  };
+}
 
 /**
  * Upcoming Events page ("/events").
  * The header and footer come from _layout.tsx, so this file is only the page content.
  */
 export default function UpcomingEvents() {
-  // TODO: replace mockEvents with data from your backend.
-  const events = mockEvents;
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  // Runs once when the page opens: gets every event from the backend (GET /events)
+  useEffect(() => {
+    fetch(`${API_URL}/events`)
+      .then((response) => response.json())
+      .then((rows) => {
+        if (!Array.isArray(rows)) throw new Error(rows.error || "Bad response");
+        setEvents(rows.map(toEventItem));
+      })
+      .catch((err) => setLoadError("Could not load events: " + err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
   // The header's search box puts its text in the address as ?q=...
-  const { q: query = "" } = useLocalSearchParams<{ q?: string }>();
+  const { q: query = "" } = useLocalSearchParams();
   const searchQuery = String(query);
 
   const q = searchQuery.toLowerCase();
-  const matches = (ev: EventItem) => !q || `${ev.title} ${ev.organizer}`.toLowerCase().includes(q);
+  const matches = (ev) => !q || `${ev.title} ${ev.organizer}`.toLowerCase().includes(q);
   const visible = events.filter(matches);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Text style={styles.title}>Upcoming Events</Text>
+        {loading && <Text style={styles.muted}>Loading events...</Text>}
+        {loadError !== "" && <Text style={styles.muted}>{loadError}</Text>}
 
         {CATEGORIES.map((cat) => {
           const total = events.filter((ev) => ev.category === cat.key).length;
@@ -50,15 +82,7 @@ export default function UpcomingEvents() {
 }
 
 /** One collapsible category: Clubs, Workshops, Internships. */
-type EventSectionProps = {
-  label: string;
-  count: number;
-  startOpen: boolean;
-  forceOpen: boolean;
-  events: EventItem[];
-};
-
-function EventSection({ label, count, startOpen, forceOpen, events }: EventSectionProps) {
+function EventSection({ label, count, startOpen, forceOpen, events }) {
   const [open, setOpen] = useState(startOpen);
   const isOpen = open || forceOpen; // searching opens every section with matches
 
@@ -92,7 +116,7 @@ function EventSection({ label, count, startOpen, forceOpen, events }: EventSecti
 }
 
 /** One expandable event card. */
-function EventCard({ event, startOpen }: { event: EventItem; startOpen: boolean }) {
+function EventCard({ event, startOpen }) {
   const [open, setOpen] = useState(startOpen);
 
   const rows = [
@@ -131,8 +155,12 @@ function EventCard({ event, startOpen }: { event: EventItem; startOpen: boolean 
             <WithPlaceholders text={event.description} />
           </Text>
 
-          {/* TODO: open event.link with Linking.openURL once links are real URLs */}
-          <Pressable accessibilityRole="button" style={styles.button}>
+          {/* Opens the event's link from the database */}
+          <Pressable
+            accessibilityRole="button"
+            style={styles.button}
+            onPress={() => event.link && Linking.openURL(event.link)}
+          >
             <Text style={styles.buttonText}>
               {event.category === "workshops" ? "Register" : "Learn more"}
             </Text>
@@ -148,7 +176,7 @@ function EventCard({ event, startOpen }: { event: EventItem; startOpen: boolean 
  * Must be used inside a <Text>. Once real data arrives nothing matches,
  * so the text just shows normally.
  */
-function WithPlaceholders({ text }: { text: string }) {
+function WithPlaceholders({ text }) {
   const parts = String(text).split(/(\{\{\w+\}\})/).filter(Boolean);
   const pieces = parts.map((part, i) =>
     /^\{\{\w+\}\}$/.test(part) ? (
