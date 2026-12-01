@@ -3,7 +3,7 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { colors } from "@/theme";
 
 // TODO: replace the "#" URLs with the real profile links.
-const SOCIAL_LINKS: { label: string; icon: string; url: string }[] = [
+const SOCIAL_LINKS = [
   { label: "X", icon: "x-twitter", url: "#" },
   { label: "Instagram", icon: "instagram", url: "#" },
   { label: "YouTube", icon: "youtube", url: "#" },
@@ -13,7 +13,7 @@ const SOCIAL_LINKS: { label: string; icon: string; url: string }[] = [
 const CONTACT_EMAIL = "info@branchout.com";
 
 // Opens a link, but skips the "#" placeholders so nothing breaks during development.
-function openLink(url: string) {
+function openLink(url) {
   if (url && url !== "#") Linking.openURL(url);
 }
 
