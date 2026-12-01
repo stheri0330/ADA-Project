@@ -1,6 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { usePathname, useRouter } from "expo-router";
+import { usePathname, useRouter, type Href } from "expo-router";
 import { colors } from "@/theme";
 
 // Pages in the nav. Each href matches a file in src/app ("/" is index.tsx).
@@ -68,7 +68,12 @@ export default function Header({ user = {} }: HeaderProps) {
         </View>
       </View>
 
-      <View style={styles.brand}>
+      <Pressable
+        onPress={() => router.navigate("/user-info" as Href)}
+        accessibilityRole="link"
+        accessibilityLabel="Open your profile"
+        style={styles.brand}
+      >
         {user.avatarUrl ? (
           <Image source={{ uri: user.avatarUrl }} style={styles.avatar} accessibilityLabel={user.name} />
         ) : (
@@ -77,7 +82,7 @@ export default function Header({ user = {} }: HeaderProps) {
           </View>
         )}
         <Text style={styles.brandName}>Branch Out</Text>
-      </View>
+      </Pressable>
     </View>
   );
 }
