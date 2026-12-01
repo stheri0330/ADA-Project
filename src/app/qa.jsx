@@ -1,32 +1,69 @@
 import { ImageBackground } from "expo-image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Pressable, StyleSheet, Text, View, TextInput, Modal, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
+import { API_URL, getUserId } from '@/lib/session';
 
 const NOTE_COLORS = ['#72bdd4', '#5670b1', '#0759aa']; //light blue, medium blue, dark blue stickies
 
 // Q&A Board page ("/qa"). Blank for now: the header and footer come from _layout.tsx.
 export default function QAboard() {
+    const router = useRouter();
     const [notes, setNotes] = useState([]);          // list of sticky notes
     const [showBoard, setShowBoard] = useState(false); // is the corkboard open
     const [newText, setNewText] = useState('');        // what the user is typing
     const [showPopup, setShowPopup] = useState(false); // is question popup open
     const [selectedColor, setSelectedColor] = useState(NOTE_COLORS[0]); //selected colour for sticky note
+    const [userName, setUserName] = useState("Anonymous");
+    
+    // fetches the user name and questions from the backend
+    useEffect(() => {
+    const userId = getUserId();
+    if (userId) {
+      fetch(`${API_URL}/users/${userId}`)
+        .then((res) => res.json())
+        .then((user) => {
+          if (user?.name || user?.username) {
+                        setUserName(user.username || user.name);
+          }
+        })
+        .catch((err) => console.error("Failed to load user:", err));
+    }
+
+    fetch(`${API_URL}/questions`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) setNotes(data);
+      })
+      .catch((err) => console.error("Failed to load questions:", err));
+  }, []);
 
     {/* add a new sticky note event */}
-    const handleAddNote = () => {
+    const handleAddNote = async () => {
        if (!newText.trim()) return;
 
-        const createdNote = {
-            id: Date.now().toString(),
-            question: newText.trim(),
-            color: selectedColor,
-            replies: [],
-        };
-        
-        {/* add the new note to the front of list and reset input for new sticky notes */}
-        setNotes([createdNote, ...notes]);
-        setNewText('');
-        setShowPopup(false);
+       const displayName = userName || 'Anonymous';
+
+       try {
+            const res = await fetch(`${API_URL}/questions`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: newText.trim(),
+                    author: displayName,
+                    color: selectedColor,
+                }),
+            });
+            const savedQuestion = await res.json();
+            if (!res.ok) throw new Error(savedQuestion.error || "Failed to save question.");
+
+            {/* add the new note to the front of list and reset input for new sticky notes */}
+            setNotes([savedQuestion, ...notes]);
+            setNewText('');
+            setShowPopup(false);
+        } catch (err) {
+            console.error('Error saving question:', err);
+        }
     };
 
     return (
@@ -57,12 +94,22 @@ export default function QAboard() {
                 showsVerticalScrollIndicator={false}
             >
                 {notes.map((note) => (
-                    <View
+                    <Pressable
                         key={note.id}
                         style={[styles.stickyNoteCard, { backgroundColor: note.color }]}
+                        onPress={() => router.push({
+                            pathname: '/replies',
+                            params: {
+                                id: note.id,
+                                title: note.title,
+                                author: note.author,
+                                colour: note.color,
+                            },
+                        })
+                    }
                     >
-                        <Text style={styles.stickyNoteText}>{note.question}</Text>
-                    </View>
+                        <Text style={styles.stickyNoteText}>{note.title}</Text>
+                    </Pressable>
                 ))}
             </ScrollView>
 
