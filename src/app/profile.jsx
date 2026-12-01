@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/theme";
+import { API_URL, getUserId } from "@/lib/session";
 
 const INTERESTS = ["Mentor", "Teammates", "Study partner", "Opportunities"];
 
@@ -11,6 +12,29 @@ export default function UserInfoScreen() {
   const [email, setEmail] = useState("");
   const [interests, setInterests] = useState([]);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  // Runs once when the page opens: loads the logged-in user's info from the backend
+  useEffect(() => {
+    const userId = getUserId();
+    if (!userId) {
+      setError("Please log in first.");
+      return;
+    }
+
+    fetch(`${API_URL}/users/${userId}`)
+      .then((response) => response.json())
+      .then((user) => {
+        if (user.error) {
+          setError(user.error);
+          return;
+        }
+        setName(user.name ?? "");
+        setUsername(user.username ?? "");
+        setEmail(user.email ?? "");
+      })
+      .catch(() => setError("Could not reach the server. Is the backend running?"));
+  }, []);
 
   function toggleInterest(interest) {
     setInterests((selected) =>
@@ -33,6 +57,7 @@ export default function UserInfoScreen() {
               accessibilityLabel="Profile photo"
             />
             <Text style={styles.profileHint}>Branch Out Profile</Text>
+            {error ? <Text style={styles.errorMessage}>{error}</Text> : null}
           </View>
 
           <View style={styles.fields}>
@@ -209,6 +234,10 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: 16,
     fontWeight: "700",
+  },
+  errorMessage: {
+    color: "#fd2121",
+    fontSize: 14,
   },
   savedMessage: {
     marginTop: -12,

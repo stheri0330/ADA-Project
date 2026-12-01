@@ -1,12 +1,13 @@
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { usePathname, useRouter, type Href } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { colors } from "@/theme";
+import { setUserId } from "@/lib/session";
 
-// Pages in the nav. Each href matches a file in src/app ("/" is index.tsx).
+// Pages in the nav. Each href matches a file in src/app ("/home" is home.tsx; "/" is the login page).
 
 const NAV_LINKS = [
-  { key: "home", label: "Home", href: "/" },
+  { key: "home", label: "Home", href: "/home" },
   { key: "qa", label: "Q&A Board", href: "/qa" },
   { key: "events", label: "Upcoming Events", href: "/events" },
 ] as const;
@@ -68,21 +69,35 @@ export default function Header({ user = {} }: HeaderProps) {
         </View>
       </View>
 
-      <Pressable
-        onPress={() => router.navigate("/user-info" as Href)}
-        accessibilityRole="link"
-        accessibilityLabel="Open your profile"
-        style={styles.brand}
-      >
-        {user.avatarUrl ? (
-          <Image source={{ uri: user.avatarUrl }} style={styles.avatar} accessibilityLabel={user.name} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarEmpty]}>
-            <Ionicons name="person" size={30} color="#a9cde0" />
-          </View>
-        )}
-        <Text style={styles.brandName}>Branch Out</Text>
-      </Pressable>
+      <View style={styles.brand}>
+        {/* Avatar + "Branch Out": opens the profile page */}
+        <Pressable
+          onPress={() => router.navigate("/profile")}
+          accessibilityRole="link"
+          accessibilityLabel="Open profile"
+          style={styles.profileLink}
+        >
+          {user.avatarUrl ? (
+            <Image source={{ uri: user.avatarUrl }} style={styles.avatar} accessibilityLabel={user.name} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarEmpty]}>
+              <Ionicons name="person" size={30} color="#a9cde0" />
+            </View>
+          )}
+          <Text style={styles.brandName}>Branch Out</Text>
+        </Pressable>
+        {/* Logout: forget who is logged in, then go back to the login page ("/") */}
+        <Pressable
+          onPress={() => {
+            setUserId(null);
+            router.replace("/");
+          }}
+          accessibilityRole="button"
+          style={styles.logout}
+        >
+          <Text style={styles.logoutText}>Log out</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -137,4 +152,12 @@ const styles = StyleSheet.create({
   avatar: { width: 44, height: 44, borderRadius: 6 },
   avatarEmpty: { backgroundColor: "#dbe9f2", alignItems: "center", justifyContent: "flex-end" },
   brandName: { fontSize: 17, fontWeight: "700", color: "#111" },
+  profileLink: { flexDirection: "row", alignItems: "center", gap: 12 },
+  logout: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.55)",
+  },
+  logoutText: { color: "#0d2a7a", fontWeight: "700", fontSize: 14 },
 });

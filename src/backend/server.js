@@ -18,7 +18,7 @@ const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 // GET /events -> all events, soonest first
 app.get("/events", async (req, res) => {
   try {
-    const result = await db.query("select * from events order by date");
+    const result = await db.query("select * from events order by created_at");
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -31,7 +31,7 @@ app.get("/events/:category", async (req, res) => {
     // $1 is filled in with req.params.category safely.
     // NEVER build SQL by gluing strings together: that allows SQL injection.
     const result = await db.query(
-      "select * from events where category = $1 order by date",
+      "select * from events where category = $1 order by created_at",
       [req.params.category]
     );
     res.json(result.rows);
@@ -58,7 +58,39 @@ app.post("/events", async (req, res) => {
 
 // ------------------------------------ Users -------------------------------------
 
+//  POST /login -> checks email + password, returns the user (including their id)
+// Send JSON like { "email": "user@example.com", "password": "password" }
+app.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const result = await db.query(
+      "select id, name, username, email from users where email = $1 and password = $2",
+      [email, password]
+    );
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: "Invalid email or password." });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
+// GET /users/3 -> the user with id 3 (never sends the password back)
+app.get("/users/:id", async (req, res) => {
+  try {
+    const result = await db.query(
+      "select id, name, username, email, created_at from users where id = $1",
+      [req.params.id]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "User not found." });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // ------------------------------------ Questions ---------------------------------
 

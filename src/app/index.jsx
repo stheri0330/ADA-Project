@@ -1,28 +1,44 @@
 import { useState } from 'react';
 import { Image } from 'react-native';
-import { View, Text, TextInput, Pressable, StyleSheet} from 'react-native';
-import { Link } from 'expo-router';
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { Link, useRouter } from 'expo-router';
+import { API_URL, setUserId } from '@/lib/session'; // NEW
 
 export default function HomeScreen() {
+  const router = useRouter(); // NEW
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
 
-  function handleLogin() {
-    if (email === 'user@example.com' && password === 'password') {
+  // NEW: asks the backend if the email + password are right
+  async function handleLogin() {
+    try {
+      const response = await fetch(`${API_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.error || 'Invalid email or password.');
+        return;
+      }
+
+      setUserId(data.id);      // remember who logged in
       setMessage('');
-      router.replace('/home');
-    } else {
-      setMessage('Invalid email or password.');
+      router.replace('/home'); // replace = the back button won't return to login
+    } catch (err) {
+      setMessage('Could not reach the server. Is the backend running?');
     }
   }
 
   return (
     <View style={styles.page}>
       <View style={styles.container}>
-      <Image 
+      <Image
         source={require('../../assets/images/profile.png')}
-        style={styles.logo} 
+        style={styles.logo}
         resizeMode="contain"
       />
       <Text style={styles.title}>Welcome To Branch Out</Text>
@@ -43,14 +59,13 @@ export default function HomeScreen() {
         placeholderTextColor="#878a8f"
         keyboardAppearance="light"
         autoCapitalize="none"
-        secureTextEntry
-        keyboardType="password"
+        secureTextEntry // NEW: hides the password (keyboardType="password" isn't a real option)
         value={password}
         onChangeText={setPassword}
-        onSubmitEditing={handleLogin}
+        onSubmitEditing={handleLogin} // NEW: pressing Enter logs in
       />
-      <Pressable onPress={handleLogin}>
-        <Text style={styles.button}>Log in</Text>
+      <Pressable onPress={handleLogin} style={styles.button}>
+        <Text style={styles.buttonText}>Log in</Text>
       </Pressable>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       <View style={styles.signupPrompt}>
@@ -86,7 +101,7 @@ const styles = StyleSheet.create({
     color: '#090101',
   },
   p: {
-    fontSize: 14, 
+    fontSize: 14,
     fontWeight: '400',
     marginBottom: 20,
     marginLeft: 40,
@@ -108,7 +123,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 4,
-    color: '#090101',
   },
   buttonText: {
     color: '#090101',
