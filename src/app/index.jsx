@@ -10,11 +10,13 @@ export default function HomeScreen() {
 
   function handleLogin() {
     if (email === 'user@example.com' && password === 'password') {
-      setMessage('Login successful!');
+      setMessage('');
+      router.replace('/home');
     } else {
       setMessage('Invalid email or password.');
     }
   }
+
   return (
     <View style={styles.page}>
       <View style={styles.container}>
@@ -41,9 +43,11 @@ export default function HomeScreen() {
         placeholderTextColor="#878a8f"
         keyboardAppearance="light"
         autoCapitalize="none"
+        secureTextEntry
         keyboardType="password"
         value={password}
         onChangeText={setPassword}
+        onSubmitEditing={handleLogin}
       />
       <Pressable onPress={handleLogin}>
         <Text style={styles.button}>Log in</Text>
