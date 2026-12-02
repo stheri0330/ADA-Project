@@ -1,15 +1,14 @@
-
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import React, { useState } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    useWindowDimensions,
-    View,
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  StyleSheet,
+  ScrollView,
+  useWindowDimensions,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 const OPTIONS = [
   "Data science",
@@ -27,8 +26,10 @@ const MAX_CHOICES = 3;
 export default function Survey1() {
   const router = useRouter();
   const { width } = useWindowDimensions();
+
   const [selected, setSelected] = useState([]);
   const [search, setSearch] = useState("");
+  const [otherText, setOtherText] = useState("");
 
   const isSmallScreen = width <= 850;
   const isPhone = width <= 480;
@@ -36,20 +37,88 @@ export default function Survey1() {
   const toggle = (option) => {
     if (selected.includes(option)) {
       setSelected(selected.filter((item) => item !== option));
+
+      if (option === "Others") {
+        setOtherText("");
+      }
     } else if (selected.length < MAX_CHOICES) {
       setSelected([...selected, option]);
     }
   };
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    }
+  };
+
   const handleNext = () => {
-    console.log("Survey answers (fields):", selected);
-    router.push("/survey2")
+    const answers = selected.map((option) => {
+      if (option === "Others" && otherText.trim()) {
+        return otherText.trim();
+      }
+
+      return option;
+    });
+
+    console.log("Survey answers (fields):", answers);
   };
 
   return (
     <View style={styles.page}>
+      <View style={[styles.header, isSmallScreen && styles.headerSmall]}>
+        <View
+          style={[
+            styles.navBackground,
+            isSmallScreen && styles.navBackgroundSmall,
+          ]}
+        >
+          <View
+            style={[
+              styles.navLinks,
+              isSmallScreen && styles.navLinksSmall,
+            ]}
+          >
+            <TouchableOpacity style={styles.navItem}>
+              <Text style={styles.navText}>Home</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.navItem}>
+              <Text style={styles.navText}>Q&amp;A Board</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.navItem}>
+              <Text style={styles.navText}>Upcoming Events</Text>
+            </TouchableOpacity>
+
+            <View
+              style={[
+                styles.searchBox,
+                isSmallScreen && styles.searchBoxSmall,
+              ]}
+            >
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search"
+                value={search}
+                onChangeText={setSearch}
+              />
+              <Text style={styles.searchIcon}>⌕</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.brand, isSmallScreen && styles.brandSmall]}>
+          <View style={styles.avatarPlaceholder}>
+            <Text style={styles.avatarSymbol}>●</Text>
+          </View>
+          <Text style={styles.brandText}>Branch Out</Text>
+        </View>
+      </View>
+
       <ScrollView
         style={styles.main}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.mainContent,
           isPhone && styles.mainContentPhone,
@@ -66,7 +135,9 @@ export default function Survey1() {
             What fields are you interested in?
           </Text>
 
-          <Text style={styles.hint}>(Max {MAX_CHOICES} choices)</Text>
+          <Text style={styles.hint}>
+            (Max {MAX_CHOICES} choices)
+          </Text>
 
           <View style={styles.optionsGrid}>
             {OPTIONS.map((option) => {
@@ -100,7 +171,31 @@ export default function Survey1() {
             })}
           </View>
 
+          {selected.includes("Others") && (
+            <View style={styles.otherContainer}>
+              <Text style={styles.otherLabel}>
+                Please specify:
+              </Text>
+
+              <TextInput
+                style={styles.otherInput}
+                placeholder="Enter another field..."
+                placeholderTextColor="#888888"
+                value={otherText}
+                onChangeText={setOtherText}
+                maxLength={100}
+              />
+            </View>
+          )}
+
           <View style={styles.buttonRow}>
+            <TouchableOpacity
+              onPress={handleBack}
+              style={styles.backButton}
+            >
+              <Text style={styles.backText}>← Back</Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               onPress={handleNext}
               style={styles.nextButton}
@@ -110,6 +205,19 @@ export default function Survey1() {
           </View>
         </View>
       </ScrollView>
+
+      <View style={styles.footer}>
+        <View
+          style={[
+            styles.footerContact,
+            isSmallScreen && styles.footerContactSmall,
+          ]}
+        >
+          <Text style={styles.footerText}>
+            Contact Us: info@branchout.com
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -181,7 +289,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#111111",
     paddingVertical: 0,
-    outlineStyle: "none",
   },
 
   searchIcon: {
@@ -276,6 +383,31 @@ const styles = StyleSheet.create({
 
   optionTextSelected: {
     color: "#ffffff",
+  },
+
+  otherContainer: {
+    marginTop: 20,
+    marginBottom: 10,
+  },
+
+  otherLabel: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#111111",
+    marginBottom: 10,
+  },
+
+  otherInput: {
+    width: "100%",
+    minHeight: 48,
+    backgroundColor: "#f2f2f2",
+    borderWidth: 1,
+    borderColor: "#b9c6d9",
+    borderRadius: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: "#111111",
   },
 
   buttonRow: {
@@ -390,3 +522,4 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 });
+
