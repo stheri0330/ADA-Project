@@ -1,6 +1,6 @@
 import { ImageBackground } from "expo-image";
 import { useState, useEffect } from "react";
-import { Pressable, StyleSheet, Text, View, TextInput, Modal, ScrollView } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, Text, View, TextInput, Modal, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { API_URL, getUserId } from '@/lib/session';
 
@@ -15,6 +15,7 @@ export default function QAboard() {
     const [showPopup, setShowPopup] = useState(false); // is question popup open
     const [selectedColor, setSelectedColor] = useState(NOTE_COLORS[0]); //selected colour for sticky note
     const [userName, setUserName] = useState("Anonymous");
+    const [deleteError, setDeleteError] = useState('');
     
     // fetches the user name and questions from the backend
     useEffect(() => {
@@ -66,6 +67,31 @@ export default function QAboard() {
         }
     };
 
+    const handleDeleteNote = (note) => {
+        const deleteNote = async () => {
+            try {
+                const res = await fetch(`${API_URL}/questions/${note.id}`, { method: 'DELETE' });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || 'Failed to delete question.');
+                setNotes((currentNotes) => currentNotes.filter((item) => item.id !== note.id));
+                setDeleteError('');
+            } catch (err) {
+                setDeleteError(err.message || 'Failed to delete question.');
+            }
+        };
+
+        const message = `Delete "${note.title}" and its replies?`;
+        if (Platform.OS === 'web') {
+            if (window.confirm(message)) deleteNote();
+            return;
+        }
+
+        Alert.alert('Delete question?', message, [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Delete', style: 'destructive', onPress: deleteNote },
+        ]);
+    };
+
     return (
         <ImageBackground source={require('../../assets/images/corkboard.png')} style={styles.page}>
             <View style={styles.titleBubble}>
@@ -93,23 +119,35 @@ export default function QAboard() {
                 contentContainerStyle={styles.boardContent}
                 showsVerticalScrollIndicator={false}
             >
+                {deleteError ? <Text style={styles.deleteError}>{deleteError}</Text> : null}
                 {notes.map((note) => (
-                    <Pressable
+                    <View
                         key={note.id}
                         style={[styles.stickyNoteCard, { backgroundColor: note.color }]}
-                        onPress={() => router.push({
-                            pathname: '/replies',
-                            params: {
-                                id: note.id,
-                                title: note.title,
-                                author: note.author,
-                                colour: note.color,
-                            },
-                        })
-                    }
                     >
-                        <Text style={styles.stickyNoteText}>{note.title}</Text>
-                    </Pressable>
+                        <Pressable
+                            style={styles.stickyNoteOpen}
+                            onPress={() => router.push({
+                                pathname: '/replies',
+                                params: {
+                                    id: note.id,
+                                    title: note.title,
+                                    author: note.author,
+                                    colour: note.color,
+                                },
+                            })}
+                        >
+                            <Text style={styles.stickyNoteText}>{note.title}</Text>
+                        </Pressable>
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel="Delete question"
+                            onPress={() => handleDeleteNote(note)}
+                            style={styles.deleteNoteButton}
+                        >
+                            <Text style={styles.deleteNoteText}>×</Text>
+                        </Pressable>
+                    </View>
                 ))}
             </ScrollView>
 
@@ -220,17 +258,45 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
     stickyNoteCard: {
-        justifyContent: 'center',
-        alignItems: 'center',
-        width: '30%',
+        width: '26%',
+        maxWidth: 260,
         minHeight: 100,
-        padding: 12,
+        padding: 10,
         margin: '1.5%',
         borderRadius: 8,
+    },
+    stickyNoteOpen: {
+        flex: 1,
+        minHeight: 66,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     stickyNoteText: {
         width: '100%',
         textAlign: 'center',
+    },
+    deleteNoteButton: {
+        position: 'absolute',
+        top: 5,
+        right: 5,
+        width: 24,
+        height: 24,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 12,
+        backgroundColor: 'rgba(255,255,255,0.65)',
+    },
+    deleteNoteText: {
+        color: '#8B0000',
+        fontSize: 20,
+        lineHeight: 22,
+        marginTop: -2,
+    },
+    deleteError: {
+        width: '100%',
+        color: '#8B0000',
+        textAlign: 'center',
+        marginBottom: 10,
     },
     textInput: {
         width: '30%',

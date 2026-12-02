@@ -167,6 +167,31 @@ app.post("/questions", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+app.delete("/questions/:id", async (req, res) => {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("delete from replies where question_id = $1", [req.params.id]);
+    const result = await client.query(
+      "delete from questions where id = $1 returning id",
+      [req.params.id]
+    );
+
+    if (result.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "Question not found." });
+    }
+
+    await client.query("COMMIT");
+    res.json({ deletedId: result.rows[0].id });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error(req.method, req.path, err.message);
+    res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
+  }
+});
 // ------------------------------------ Answers -----------------------------------
 app.get("/questions/:id/answers", async (req, res) => {
   try {

@@ -49,7 +49,8 @@ export default function SurveyGoals() {
       })}
 
       <View style={styles.buttonRow}>
-      <TouchableOpacity onPress={() => (router.canGoBack() ? router.back() : router.push("/"))}>          <Text style={styles.backText}>← Back</Text>
+        <TouchableOpacity onPress={() => (router.canGoBack() ? router.back() : router.push("/"))}>
+          <Text style={styles.backText}>← Back</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
           <Text style={styles.nextText}>Next →</Text>
